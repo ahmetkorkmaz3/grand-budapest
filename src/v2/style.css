@@ -1,0 +1,213 @@
+/* v2: v1'in temel stilleri (çerçeve, sahne, metin, düğmeler) ve otel kesiti. */
+@import '../style.css';
+
+/* Kesit katmanı: arka plan binanın duvarı. */
+.section {
+  display: block;
+  overflow: hidden;
+}
+
+/* Bina: her kat çerçeve yüksekliğinde. Asansör hareketi binayı translateY ile kaydırır. */
+.building {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% * var(--floors));
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.floor {
+  position: relative;
+  flex: 1;
+  border-bottom: 3px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--ink) 8%, transparent) 0 6%, transparent 6%) var(--bg);
+}
+
+/* Odalar ve asansör boşluğu: merkez eksene göre simetrik. */
+.floor__rooms {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 22%;
+  height: 54%;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 2.5%;
+}
+
+.cell {
+  position: relative;
+  flex: 0 0 18%;
+  padding: 0;
+  border: 0;
+  background: var(--band);
+  outline: 3px solid var(--accent-2);
+  outline-offset: 0;
+  cursor: pointer;
+  overflow: visible;
+}
+
+.cell__visual {
+  width: 100%;
+  height: 100%;
+}
+
+.cell__visual > img,
+.cell__visual.placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cell .placeholder__key {
+  font-size: max(7px, 1.4cqh);
+  padding: 4px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.cell__name {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: calc(100% + 1.2cqh);
+  color: var(--ink);
+  font-size: max(9px, 1.9cqh);
+  line-height: 1.2;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.cell:hover,
+.cell:focus-visible {
+  outline-color: var(--ink);
+  outline-width: 4px;
+}
+
+/* Asansör boşluğu: kabin bunun ortasında sabit durur. */
+.shaft {
+  flex: 0 0 11%;
+  margin: -40% 0;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 18px, color-mix(in srgb, var(--bg) 20%, transparent) 18px 19px),
+    var(--band);
+  border-left: 2px solid color-mix(in srgb, var(--ink) 40%, transparent);
+  border-right: 2px solid color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.floor__plate {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  translate: -50% 0;
+  /* Komşu katın asansör boşluğunun önünde kalır. */
+  z-index: 3;
+  margin: 0;
+  padding: 0.3em 1em;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: max(10px, 2.3cqh);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Kabin: çerçevenin ortasında sabit. Kamera kabini izler, bina arkada kayar. */
+.cab {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: calc(92% * 0.11);
+  height: 54%;
+  translate: -50% 0;
+  background:
+    repeating-linear-gradient(to right, transparent 0 22%, color-mix(in srgb, var(--accent-3) 80%, transparent) 22% 24%),
+    var(--accent-2);
+  border: 3px solid var(--accent-3);
+  box-shadow: 0 0 0 2px var(--band);
+  pointer-events: none;
+}
+
+/* Kat göstergesi: yarım daire, çerçevenin üstünde ortada. */
+.dial {
+  position: absolute;
+  top: 1.5%;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 15;
+  /* Yükseklik çerçevenin yaklaşık %11'i: odaların başladığı %22 çizgisinin üstünde kalır. */
+  width: max(96px, 21cqh);
+  aspect-ratio: 2 / 1;
+}
+
+.dial__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px 999px 0 0;
+  background: var(--accent-3);
+  border: 3px solid var(--ink);
+  border-bottom-width: 4px;
+}
+
+.dial__num {
+  position: absolute;
+  translate: -50% -50%;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: max(10px, 2.4cqh);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.dial__num[aria-current='true'] {
+  background: var(--ink);
+  color: var(--accent-3);
+}
+
+.dial__num:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.dial__needle {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 3px;
+  height: 62%;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  background: var(--ink);
+  border-radius: 2px;
+}
+
+.dial__hub {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 12px;
+  height: 12px;
+  translate: -50% 50%;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Odadayken gösterge gizli, oda tam ekran. */
+:root[data-in-room] .dial {
+  display: none;
+}
+
+:root[data-in-room] .scroll-hint {
+  display: none;
+}

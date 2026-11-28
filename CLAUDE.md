@@ -65,3 +65,12 @@ Yaylanan (bounce/elastic) veya eğri yollu animasyon kullanma; hareketler düz v
 5. Kadraj modu (`G`), ses düğmesi, reduced-motion, mobil ince ayarlar.
 Her aşamada önce planı göster, sonra uygula; aşama bitince çalıştırma talimatı ver.
  
+
+## v2: "The Hotel is the Film" (deneme, `/v2/`)
+v1 ile yan yana duran ikinci sürüm. Hangisinin kullanılacağına proje sahibi karar verir. v2 geliştirirken v1 dosyalarını değiştirme; ortak modüller (`frame`, `palettes`, `transitions`, `assets`, `render`, `eras`, `motion`) yalnızca kullanılır.
+- Giriş: `v2/index.html`, kod `src/v2/`. `vite.config.ts` iki sayfayı da derler.
+- Otel kesiti: lobi (1968) ve filmin beş bölümü (Part 1–5, 1932) üst üste katlar. Her katta ortada asansör boşluğu, iki yanında ikişer oda. Veri `src/v2/hotel.ts`.
+- Dikey kaydırma asansördür: lobi → 1 → 2 → 3 → 4 → 5 → lobi. Kabin çerçevenin ortasında sabit, bina arkada kayar. Dönem değişen katlar arasında oran ve palet kaydırmayla geçer.
+- Kat göstergesi (yarım daire, ibreli) çerçevenin üstünde. Kat numaraları düğmedir.
+- Odaya tıklama zoom ile girer, Esc veya Back zoom-out ile çıkar, odada ←/→ aynı kattaki odalar arasında whipPan yapar. Oda açıkken kaydırma kilitlidir.
+- Metin sınırı v2 için oda başına bir başlık + bir cümle. Toplam 150 kelime sınırı v2'de geçerli değil.
