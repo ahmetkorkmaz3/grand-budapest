@@ -1,6 +1,7 @@
 import { preloadAssets } from '../assets';
 import { ERAS, formatEraLabel } from '../eras';
 import { FrameController } from '../frame';
+import { registerV2Assets } from './assets.v2';
 import { renderDial } from './dial';
 import { Elevator } from './elevator';
 import { FLOORS, type Floor, type Ride } from './hotel';
@@ -13,6 +14,7 @@ const track = document.getElementById('snap-track')!;
 const guides = document.getElementById('guides')!;
 const guidesRatio = document.getElementById('guides-ratio')!;
 
+registerV2Assets();
 const frame = new FrameController(frameEl, ERAS['1968'].ratio);
 
 // Gösterge çerçevenin içinde, üstte ortada durur: kameranın bir parçası.

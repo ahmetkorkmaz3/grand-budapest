@@ -21,14 +21,14 @@ function fromV1(id: string, floorId: string): Scene {
   return { ...s, id: `v2-${id}`, parent: floorId, transition: 'cut', links: undefined, zoomArea: undefined, rotateHint: undefined };
 }
 
-/** Görseli henüz olmayan oda. Anahtar manifestte yoksa yer tutucu görünür. */
-function room(floorId: string, n: number, era: EraId): Scene {
-  return { id: `v2-${floorId}-r${n}`, era, title: '', sentence: '', assetKey: `v2-${floorId}-room-${n}`, transition: 'cut', parent: floorId };
+/** v2 için yazılmış oda: görseli src/v2/assets.v2.ts içinde. */
+function room(floorId: string, key: string, title: string, sentence: string): Scene {
+  return { id: `v2-${key}`, era: '1932', title, sentence, assetKey: `v2-${key}`, transition: 'cut', parent: floorId };
 }
 
 /**
  * Otel verisi. Kat eklemek veya oda değiştirmek kod değil veri değişikliğidir.
- * Aşama 2'de her kat filmin o bölümündeki dört sahneyle dolar.
+ * Her katın dört odası filmin o bölümünü sırayla anlatır. Metinler filmin özetidir.
  */
 export const FLOORS: Floor[] = [
   {
@@ -45,7 +45,12 @@ export const FLOORS: Floor[] = [
     short: '1',
     plate: 'Part 1 · M. Gustave',
     era: '1932',
-    rooms: [fromV1('3', 'p1'), fromV1('3a', 'p1'), room('p1', 3, '1932'), room('p1', 4, '1932')],
+    rooms: [
+      fromV1('3', 'p1'),
+      fromV1('3a', 'p1'),
+      room('p1', 'p1-madame-d', 'Madame D.', 'A rich and frightened guest leaves the hotel, sure she will never see Gustave again.'),
+      room('p1', 'p1-agatha', 'Agatha', 'Zero falls in love with Agatha, an apprentice at Mendl’s bakery.'),
+    ],
   },
   {
     id: 'p2',
@@ -53,7 +58,12 @@ export const FLOORS: Floor[] = [
     short: '2',
     plate: 'Part 2 · Madame C.V.D.u.T.',
     era: '1932',
-    rooms: [room('p2', 1, '1932'), fromV1('3b', 'p2'), room('p2', 3, '1932'), room('p2', 4, '1932')],
+    rooms: [
+      room('p2', 'p2-news', 'News from Lutz', 'A newspaper reports that Madame D. is dead.'),
+      room('p2', 'p2-lying-in-state', 'Lying in State', 'Gustave and Zero travel to Schloss Lutz to say goodbye to her.'),
+      room('p2', 'p2-will', 'The Last Will', 'Deputy Kovacs reads that Madame D. leaves the painting Boy with Apple to Gustave.'),
+      { ...fromV1('3b', 'p2'), sentence: 'Gustave takes the painting, and her son Dmitri accuses him of murder.' },
+    ],
   },
   {
     id: 'p3',
@@ -61,7 +71,12 @@ export const FLOORS: Floor[] = [
     short: '3',
     plate: 'Part 3 · Check-Point 19 Criminal Internment Camp',
     era: '1932',
-    rooms: [room('p3', 1, '1932'), room('p3', 2, '1932'), fromV1('3c', 'p3'), room('p3', 4, '1932')],
+    rooms: [
+      room('p3', 'p3-prison', 'Check-Point 19', 'Arrested for murder, Gustave keeps his manners in prison.'),
+      room('p3', 'p3-tools', 'Tools in Pastries', 'Agatha hides small tools for the escape inside her pastries.'),
+      room('p3', 'p3-inspection', 'Inspection', 'The guard cuts open every parcel, but he spares the Mendl’s pastries.'),
+      room('p3', 'p3-escape', 'The Escape', 'Gustave and his fellow prisoners break out through a hole in the floor.'),
+    ],
   },
   {
     id: 'p4',
@@ -69,7 +84,12 @@ export const FLOORS: Floor[] = [
     short: '4',
     plate: 'Part 4 · The Society of the Crossed Keys',
     era: '1932',
-    rooms: [room('p4', 1, '1932'), fromV1('3d', 'p4'), room('p4', 3, '1932'), room('p4', 4, '1932')],
+    rooms: [
+      fromV1('3d', 'p4'),
+      room('p4', 'p4-peak', 'Gabelmeister’s Peak', 'Gustave and Zero go up the mountain to meet the missing butler, Serge X.'),
+      room('p4', 'p4-monastery', 'The Monastery', 'Serge X tells Gustave that a second copy of the will exists.'),
+      room('p4', 'p4-chase', 'The Chase', 'Zero and Gustave chase the killer Jopling down a ski run on a sled.'),
+    ],
   },
   {
     id: 'p5',
@@ -77,7 +97,12 @@ export const FLOORS: Floor[] = [
     short: '5',
     plate: 'Part 5 · The Second Copy of the Second Will',
     era: '1932',
-    rooms: [room('p5', 1, '1932'), room('p5', 2, '1932'), room('p5', 3, '1932'), room('p5', 4, '1932')],
+    rooms: [
+      room('p5', 'p5-disguise', 'Back in Disguise', 'Dressed as Mendl’s bakers, Gustave and Zero drive back into the hotel.'),
+      room('p5', 'p5-agatha-dmitri', 'Agatha and Dmitri', 'Dmitri catches Agatha with the painting inside the hotel.'),
+      room('p5', 'p5-second-will', 'The Second Will', 'Behind the painting is a second will, and it leaves everything to Gustave.'),
+      room('p5', 'p5-last-train', 'The Last Train', 'On a later train, Gustave stands up for Zero one last time.'),
+    ],
   },
 ];
 
