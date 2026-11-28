@@ -17,7 +17,8 @@ export function validateScenes(): void {
     for (const l of s.links ?? []) {
       if (!ids.has(l.to)) problems.push(`${s.id}: link hedefi "${l.to}" yok`);
     }
-    const sentences = s.sentence.split(/[.!?…]+/).filter((t) => t.trim()).length;
+    // "M. Gustave" gibi tek harfli kısaltmalar cümle sonu sayılmaz.
+    const sentences = (s.sentence.match(/(?<!(?:^|\s)\p{Lu})[.!?…]+(?=\s|$)/gu) ?? []).length;
     if (sentences > 1) problems.push(`${s.id}: sentence alanında ${sentences} cümle var (en fazla 1)`);
   }
 

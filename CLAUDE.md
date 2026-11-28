@@ -40,8 +40,9 @@ Yaylanan (bounce/elastic) veya eğri yollu animasyon kullanma; hareketler düz v
 ## Görseller ve içerik
 - Tüm görseller `public/assets/` altında, `src/assets.manifest.ts` üzerinden anahtarla çağrılır. Kod içinde doğrudan dosya yolu yazma.
 - Manifest'te karşılığı olmayan anahtar için yer tutucu göster: palet renginde düz blok + ortada anahtar adı (ör. `scene-3-facade`).
-- Filmin görsellerini, logolarını, grafiklerini, karakterlerini çizme veya taklit etme. Görsel içerik projenin sahibi tarafından eklenir.
-- Metinler kısa: sahne başına bir başlık + en fazla bir cümle, toplam 150 kelime altı. Filmden alıntı ekleme; metinleri proje sahibi yazar.
+- İçerik filmin kendisidir: hikâye, karakterler, mekânlar. Film kareleri, logolar ve müzik proje sahibi tarafından `public/assets/` altına eklenir ve manifest ile bağlanır. Haklar konusundan proje sahibi sorumludur.
+- Kod içinde filmin görsellerini veya logolarını yeniden çizme. Gerçek dosyalar gelene kadar yer tutucu göster.
+- Metinler kısa: sahne başına bir başlık + en fazla bir cümle, toplam 150 kelime altı. Sahne metinleri filmin özetidir. Replik alıntılarını proje sahibi ekler.
 - Ses varsayılan kapalı, tek bir düğmeyle açılır.
  
 ## Etkileşim ve erişilebilirlik

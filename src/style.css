@@ -131,8 +131,59 @@ body {
   display: block;
 }
 
-.links--placed .link {
+.links--placed .link,
+.zoom-spot {
   position: absolute;
+  translate: -50% -50%;
+}
+
+.zoom-spot {
+  pointer-events: none;
+}
+
+/* Cover: görsel çerçeveyi doldurur. Kutu görselin oranında, taşan kısım kırpılır. */
+.scene-main--cover {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(100cqw, 100cqh * var(--ar));
+  height: auto;
+  aspect-ratio: var(--ar);
+}
+
+.scene--cover .scene-main.scene-main--cover {
+  height: auto;
+}
+
+.scene--cover .scene-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  padding: 10cqh 15% 5cqh;
+  background: linear-gradient(to top, color-mix(in srgb, var(--band) 78%, transparent), transparent);
+  color: var(--bg);
+}
+
+/* Cephe pencereleri: çerçeve işareti. Oda görseli üzerine gelince veya odakta görünür. */
+.links--placed .link {
+  min-width: 28px;
+  min-height: 36px;
+  aspect-ratio: auto;
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+.links--placed .link > * {
+  opacity: 0;
+}
+
+.links--placed .link:hover > *,
+.links--placed .link:focus-visible > * {
+  opacity: 1;
 }
 
 .link {

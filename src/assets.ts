@@ -57,6 +57,13 @@ export function reportMissingKeys(keys: string[]): void {
   if (missing.length) console.info(`[assets] Yer tutucu gösterilen anahtarlar: ${missing.join(', ')}`);
 }
 
+/** Gösterilebilir görsel kaydı. Kayıt yoksa, ses ise veya yüklenemediyse undefined. */
+export function usableEntry(key: string): AssetEntry | undefined {
+  const entry = ASSET_MANIFEST[key];
+  if (!entry || entry.kind === 'audio' || failed.has(key)) return undefined;
+  return entry;
+}
+
 export interface RenderOptions {
   /** Yer tutucunun rengi. */
   tone?: Tone;
