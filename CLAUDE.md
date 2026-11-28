@@ -1,0 +1,60 @@
+# Grand Budapest — sahne tabanlı film deneyimi
+ 
+The Grand Budapest Hotel filminin anlatım dilini (en-boy oranı, simetri, kamera geçişleri) web'e taşıyan, 2–3 dakikada gezilen kısa bir deneyim. İçerik az, hareket ve kadraj disiplini yüksek.
+ 
+## Teknoloji
+- Vite + vanilla TypeScript, tek sayfa
+- Animasyon: GSAP (oran geçişleri, zoom, whip pan)
+- Sahne geçişlerinde mümkünse View Transitions API, yoksa GSAP fallback
+- Stil: düz CSS, renkler yalnızca CSS custom property'lerden
+- Komutlar: `npm run dev`, `npm run build`, `npm run preview`
+ 
+## Sahne akışı
+| # | Sahne | Dönem | Oran | Palet | Sonraki geçiş |
+|---|---|---|---|---|---|
+| 1 | Kitap kapağı | günümüz | 1.85 | present | zoom |
+| 2 | Lobi | 1968 | 2.39 | faded | oran değişimi |
+| 3 | Otel cephesi, 4 pencere | 1932 | 1.37 | grand | zoom (seçilen pencereye) |
+| 3a–3d | Pencerelerin içi | 1932 | 1.37 | grand | odalar arası whip pan, geri dönüşte zoom-out |
+| 4 | Lobi, yıllar sonra | 1968 | 2.39 | faded | oran değişimi |
+| 5 | Kitap kapanır | günümüz | 1.85 | present | son |
+ 
+Sahneler `src/scenes.ts` içinde veri olarak tanımlanır (id, dönem, oran, palet, başlık, tek cümle, asset anahtarı, geçiş tipi). Sahne motoru bu veriden çalışır; sahne eklemek kod değil veri değişikliği olmalı.
+ 
+## Geçiş sözlüğü (bunların dışında animasyon yok)
+- **ratio**: dönem değişimi. Letterbox bantları ~900ms ease-in-out ile açılır/kapanır, palet aynı anda geçer. Yalnızca dönem değişirken.
+- **zoom**: bir katman derine inmek / çıkmak. Hedef elemanın merkezinden ölçekleme.
+- **whipPan**: aynı dönemde yan yana sahneler. ~350ms translateX + yatay blur.
+- **cut**: anlık geçiş, çok seyrek.
+Yaylanan (bounce/elastic) veya eğri yollu animasyon kullanma; hareketler düz ve yatay/dikey.
+ 
+## Kadraj ve simetri
+- Çerçeve (`.frame`) viewport içinde ortalanır; oranı aktif dönemden gelir. Oran değişimi frame genişlik/yüksekliğinin animasyonuyla yapılır (CSS `aspect-ratio`'yu doğrudan animasyonla değiştirmeye güvenme).
+- Her sahne dikey merkez eksene göre kurulur, metin her zaman ortalı.
+- Köşede sabit etiket: `1932 · 1.37:1`.
+- `G` tuşu "kadraj modu"nu açar/kapatır: merkez eksen, üçte bir çizgileri, oran etiketi overlay'i.
+ 
+## Paletler
+`present`, `faded`, `grand` — her biri CSS değişkenleri seti (`--bg`, `--ink`, `--accent-1`, `--accent-2`, `--accent-3`). Dönem değişince değişkenler geçiş yapar; SVG'ler renklerini bu değişkenlerden alır, böylece aynı görsel dönemle birlikte renk değiştirir.
+ 
+## Görseller ve içerik
+- Tüm görseller `public/assets/` altında, `src/assets.manifest.ts` üzerinden anahtarla çağrılır. Kod içinde doğrudan dosya yolu yazma.
+- Manifest'te karşılığı olmayan anahtar için yer tutucu göster: palet renginde düz blok + ortada anahtar adı (ör. `scene-3-facade`).
+- Filmin görsellerini, logolarını, grafiklerini, karakterlerini çizme veya taklit etme. Görsel içerik projenin sahibi tarafından eklenir.
+- Metinler kısa: sahne başına bir başlık + en fazla bir cümle, toplam 150 kelime altı. Filmden alıntı ekleme; metinleri proje sahibi yazar.
+- Ses varsayılan kapalı, tek bir düğmeyle açılır.
+ 
+## Etkileşim ve erişilebilirlik
+- İlerleme: tıklama, ←/→ tuşları, scroll snap. Kaydırarak okunan metin yok.
+- `prefers-reduced-motion`: tüm geçişler ~200ms fade'e döner, blur yok.
+- Odak görünür, tüm etkileşimli öğeler klavyeyle erişilebilir, görsellerde alt metin manifest'ten gelir.
+- Mobil dikey ekranda frame tam genişlik, oran farkı üst/alt bantlarla gösterilir; sahne 2'de "yan çevir" ipucu.
+ 
+## Aşamalar
+1. Çerçeve + oran geçişi: üç dönem arasında düz renkli yer tutucularla geçiş, köşe etiketi, ←/→ ile gezinme.
+2. Palet sistemi + manifest + yer tutucu bileşeni.
+3. zoom ve whipPan geçişleri, sahne 3'teki 4 pencere ve oda sahneleri.
+4. Tüm sahne akışı (1→5), scroll snap, metin alanları.
+5. Kadraj modu (`G`), ses düğmesi, reduced-motion, mobil ince ayarlar.
+Her aşamada önce planı göster, sonra uygula; aşama bitince çalıştırma talimatı ver.
+ 

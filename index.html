@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr" data-palette="present">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Grand Budapest</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <h1 class="sr-only">Grand Budapest</h1>
+    <!-- Scroll snap bölümleri. İçerik yok, yalnızca kaydırma konumu. -->
+    <div class="snap-track" id="snap-track" aria-hidden="true"></div>
+    <main class="stage" aria-roledescription="sahne gösterimi">
+      <div class="frame" id="frame" tabindex="-1">
+        <!-- Kadraj modu (G): merkez eksen, üçte bir çizgileri, oran etiketi. -->
+        <div class="guides" id="guides" aria-hidden="true" hidden>
+          <span class="guides__line guides__line--v" style="left: 33.333%"></span>
+          <span class="guides__line guides__line--v" style="left: 66.667%"></span>
+          <span class="guides__line guides__line--h" style="top: 33.333%"></span>
+          <span class="guides__line guides__line--h" style="top: 66.667%"></span>
+          <span class="guides__axis"></span>
+          <span class="guides__ratio" id="guides-ratio"></span>
+        </div>
+      </div>
+      <p class="rotate-hint" id="rotate-hint">Daha geniş kadraj için telefonu yan çevirin.</p>
+      <p class="era-label" id="era-label" aria-hidden="true"></p>
+      <button type="button" class="sound" id="sound" aria-label="Ses" aria-pressed="false" hidden></button>
+      <p class="sr-only" id="announcer" aria-live="polite"></p>
+    </main>
+    <!-- whipPan için yalnızca yatay bulanıklık. -->
+    <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+      <filter id="whip-blur" x="-10%" y="0" width="120%" height="100%" color-interpolation-filters="sRGB">
+        <feGaussianBlur id="whip-blur-std" stdDeviation="0 0" />
+      </filter>
+    </svg>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
