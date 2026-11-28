@@ -211,3 +211,36 @@
 :root[data-in-room] .scroll-hint {
   display: none;
 }
+
+/* Bölüm başlık kartı: ara yazı. Kaydırmayla belirir ve kaybolur (opacity JS'ten). */
+.part-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 12;
+  translate: -50% -50%;
+  width: min(78%, 80cqh);
+  padding: 7cqh 6%;
+  background: var(--bg);
+  border: 3px double var(--ink);
+  box-shadow: 0 0 0 8px var(--bg), 0 0 0 9px color-mix(in srgb, var(--ink) 50%, transparent);
+  color: var(--ink);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.part-card__part {
+  margin: 0 0 2.4cqh;
+  font-size: max(11px, 2.6cqh);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+}
+
+.part-card__name {
+  margin: 0;
+  font-size: max(18px, 5.6cqh);
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}

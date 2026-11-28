@@ -3,6 +3,7 @@ import { ERAS, formatEraLabel } from '../eras';
 import { FrameController } from '../frame';
 import { registerV2Assets } from './assets.v2';
 import { renderDial } from './dial';
+import { renderPartCard } from './partCard';
 import { Elevator } from './elevator';
 import { FLOORS, type Floor, type Ride } from './hotel';
 
@@ -21,6 +22,7 @@ const frame = new FrameController(frameEl, ERAS['1968'].ratio);
 const dialHost = document.getElementById('dial')!;
 frameEl.append(dialHost);
 const dial = renderDial(dialHost, FLOORS, (level) => void elevator.goToLevel(level));
+const partCard = renderPartCard(frameEl);
 
 function onRender(level: number, from: Floor, to: Floor | null, p: number, ratio: number): void {
   const a = ERAS[from.era];
@@ -29,6 +31,7 @@ function onRender(level: number, from: Floor, to: Floor | null, p: number, ratio
   labelEl.textContent = to && a !== b && p > 0 ? `${a.label} → ${b.label} · ${r}` : `${formatEraLabel(p < 0.5 ? a : b)}`;
   guidesRatio.textContent = r;
   dial.set(level);
+  partCard.update(from, to, p);
   if (level < 0.02 && elevator?.current.index === 0) root.dataset.scrollHint = '';
   else delete root.dataset.scrollHint;
 }
