@@ -244,3 +244,78 @@
   line-height: 1.15;
   letter-spacing: 0.04em;
 }
+
+/* Odada ‹ › düğmeleri: sol ve sağ kenarda, dikey ortada. Simetrik. */
+.room-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  translate: 0 -50%;
+  width: max(36px, 7cqh);
+  height: max(36px, 7cqh);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: max(20px, 4cqh);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.room-nav--prev {
+  left: 3%;
+}
+
+.room-nav--next {
+  right: 3%;
+}
+
+.room-nav:focus-visible {
+  outline: 2px solid var(--bg);
+  outline-offset: 3px;
+}
+
+.room-count {
+  position: absolute;
+  top: 4%;
+  right: 3%;
+  margin: 0;
+  color: var(--bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: max(10px, 1.8cqh);
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 6px var(--band);
+}
+
+/* Dar dikey ekran: uzun levhalar iki satıra kırılır, gösterge biraz büyür. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .floor__plate {
+    max-width: 88%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+  }
+
+  .cell__name {
+    font-size: 8px;
+  }
+
+  /* Levhada yalnızca "Part 3". Tam ad asansör hareketinde başlık kartında görünür. */
+  .floor__plate-name {
+    display: none;
+  }
+
+  /* Gösterge çerçevenin üstündeki bantta, alt kenara yaslı. */
+  .stage > .dial {
+    position: relative;
+    grid-row: 1;
+    align-self: end;
+    top: auto;
+    left: auto;
+    translate: none;
+    width: 150px;
+    margin-bottom: 14px;
+  }
+}

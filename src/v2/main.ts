@@ -19,8 +19,16 @@ registerV2Assets();
 const frame = new FrameController(frameEl, ERAS['1968'].ratio);
 
 // Gösterge çerçevenin içinde, üstte ortada durur: kameranın bir parçası.
+// Dar dikey ekranda çerçeve alçak olduğu için gösterge çerçevenin üstündeki banda geçer.
 const dialHost = document.getElementById('dial')!;
-frameEl.append(dialHost);
+const stage = frameEl.parentElement!;
+const narrow = window.matchMedia('(max-width: 600px) and (orientation: portrait)');
+const placeDial = (): void => {
+  if (narrow.matches) stage.insertBefore(dialHost, frameEl);
+  else frameEl.append(dialHost);
+};
+placeDial();
+narrow.addEventListener('change', placeDial);
 const dial = renderDial(dialHost, FLOORS, (level) => void elevator.goToLevel(level));
 const partCard = renderPartCard(frameEl);
 
@@ -38,6 +46,8 @@ function onRender(level: number, from: Floor, to: Floor | null, p: number, ratio
 
 function onLand(ride: Ride): void {
   dial.setCurrent(ride.floor.level);
+  // Lobinin oranı 2.39: dar dikey ekranda "yan çevir" ipucu.
+  root.toggleAttribute('data-rotate-hint', ride.floor.era === '1968');
   const end = ride.index === elevator?.ride.length - 1;
   announcer.textContent = ride.floor.level === 0 ? (end ? 'Lobby. End of the ride.' : 'Lobby.') : `Floor ${ride.floor.level}. ${ride.floor.plate}.`;
 }
@@ -73,6 +83,7 @@ window.addEventListener('keydown', (e) => {
     void elevator.step(-1);
   } else if (e.key === 'g' || e.key === 'G') {
     guides.hidden = !guides.hidden;
+    announcer.textContent = guides.hidden ? 'Framing guides off' : 'Framing guides on';
   }
 });
 
@@ -81,4 +92,22 @@ frameEl.addEventListener('click', (e) => {
   if (!el) return;
   if (el.dataset.action === 'room' && el.dataset.floor) void elevator.openRoom(el.dataset.floor, Number(el.dataset.room));
   else if (el.dataset.action === 'exit') void elevator.closeRoom();
+  else if (el.dataset.action === 'room-next') void elevator.roomStep(1);
+  else if (el.dataset.action === 'room-prev') void elevator.roomStep(-1);
 });
+
+// Telefonda odadayken yatay parmak hareketi komşu odaya geçer.
+const SWIPE_MIN = 50;
+let touchStart: { x: number; y: number } | null = null;
+window.addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  touchStart = t ? { x: t.clientX, y: t.clientY } : null;
+}, { passive: true });
+window.addEventListener('touchend', (e) => {
+  const t = e.changedTouches[0];
+  if (!touchStart || !t || !elevator.inRoom) return;
+  const dx = t.clientX - touchStart.x;
+  const dy = t.clientY - touchStart.y;
+  touchStart = null;
+  if (Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > Math.abs(dy)) void elevator.roomStep(dx < 0 ? 1 : -1);
+}, { passive: true });

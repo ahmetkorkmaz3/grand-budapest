@@ -55,9 +55,20 @@ export function renderSection(floors: Floor[]): Section {
       rooms.append(btn);
     });
 
+    // Levha iki parça: "Part 3" ve bölüm adı. Dar ekranda yalnızca ilk parça görünür.
     const plate = document.createElement('p');
     plate.className = 'floor__plate';
-    plate.textContent = floor.plate;
+    const [partText, ...rest] = floor.plate.split(' · ');
+    const partEl = document.createElement('span');
+    partEl.className = 'floor__plate-part';
+    partEl.textContent = partText;
+    plate.append(partEl);
+    if (rest.length) {
+      const nameEl = document.createElement('span');
+      nameEl.className = 'floor__plate-name';
+      nameEl.textContent = ` · ${rest.join(' · ')}`;
+      plate.append(nameEl);
+    }
 
     row.append(rooms, plate);
     building.append(row);
