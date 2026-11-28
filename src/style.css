@@ -4,10 +4,8 @@
 @property --frame-pad { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
 :root {
-  /* main.ts bu iki değeri motion.ts'den yazar. Burada yedek değer var. */
-  --t-ratio: 900ms;
-  --ease-ratio: cubic-bezier(0.645, 0.045, 0.355, 1);
-  --frame-pad: clamp(16px, 4vmin, 48px);
+  /* Sağdaki ilerleme çubuğu için en az 40px. */
+  --frame-pad: clamp(40px, 5vmin, 64px);
 }
 
 *,
@@ -60,7 +58,6 @@ body {
   background: var(--bg);
   /* Metin boyutu çerçeve yüksekliğine göre (cqh). */
   container-type: size;
-  cursor: pointer;
 }
 
 .frame:focus {
@@ -372,6 +369,110 @@ body {
   outline-color: var(--bg);
 }
 
+/* Scroll ipucu: yalnızca ilk sahnede, alt bantta. */
+.scroll-hint {
+  display: none;
+  grid-row: 3;
+  align-self: start;
+  margin: 10px 0 0;
+  color: var(--bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+}
+
+:root[data-scroll-hint] .scroll-hint {
+  display: block;
+}
+
+/* İlerleme çubuğu: sağda dikey. Her durak bir nokta, odalar küçük. */
+.rail {
+  position: fixed;
+  top: 50%;
+  right: calc(14px + env(safe-area-inset-right));
+  translate: 0 -50%;
+  z-index: 20;
+}
+
+.rail__list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Arka çizgi ve ilerleme dolgusu. --progress 0–1 arası, kaydırmayla değişir. */
+.rail::before,
+.rail__fill {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 1px;
+  translate: -50% 0;
+  background: var(--bg);
+}
+
+.rail::before {
+  bottom: 6px;
+  opacity: 0.25;
+}
+
+.rail__fill {
+  height: calc((100% - 12px) * var(--progress, 0));
+}
+
+.rail__dot {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 1.5px solid var(--bg);
+  border-radius: 50%;
+  background: var(--band);
+  cursor: pointer;
+}
+
+.rail__dot--d1 {
+  width: 8px;
+  height: 8px;
+}
+
+.rail__dot.is-near,
+.rail__dot[aria-current='step'] {
+  background: var(--bg);
+}
+
+.rail__name {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  translate: 0 -50%;
+  display: none;
+  padding: 0.2em 0.6em;
+  background: var(--bg);
+  color: var(--band);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.rail__dot:hover .rail__name,
+.rail__dot:focus-visible .rail__name {
+  display: block;
+}
+
+.rail__dot:focus-visible {
+  outline: 2px solid var(--bg);
+  outline-offset: 3px;
+}
+
 /* Yan çevir ipucu: yalnızca dar dikey ekranda ve sahne verisi isterse. */
 .rotate-hint {
   display: none;
@@ -399,6 +500,50 @@ body {
 
   :root[data-rotate-hint] .rotate-hint {
     display: block;
+  }
+
+  /* Dar ekranda ilerleme çubuğu altta ve yatay. */
+  .rail {
+    top: auto;
+    right: 50%;
+    bottom: calc(40px + env(safe-area-inset-bottom));
+    translate: 50% 0;
+  }
+
+  .rail__list {
+    flex-direction: row;
+  }
+
+  .rail::before,
+  .rail__fill {
+    left: 6px;
+    top: 50%;
+    width: auto;
+    height: 1px;
+    translate: 0 -50%;
+  }
+
+  .rail::before {
+    right: 6px;
+    bottom: auto;
+  }
+
+  .rail__fill {
+    width: calc((100% - 12px) * var(--progress, 0));
+    height: 1px;
+  }
+
+  .rail__name {
+    right: auto;
+    top: auto;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  /* Dar ekranda alt bant geniş: ipucu çerçeveye yakın durur. */
+  .scroll-hint {
+    margin-top: 16px;
   }
 
   /* Pencereler büyür: dokunma alanı yaklaşık 50px. */

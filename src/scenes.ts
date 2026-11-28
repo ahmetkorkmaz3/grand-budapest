@@ -17,7 +17,7 @@ export interface SceneLink {
   /** Hedef sahne id. */
   to: string;
   assetKey: string;
-  /** Ekran okuyucu adı. Boşsa "Pencere N" kullanılır. */
+  /** Ekran okuyucu adı. Boşsa "Window N" kullanılır. */
   label?: string;
   /** Görseldeki konum. Boşsa pencereler ortada tek sıra durur. */
   area?: Area;
@@ -54,7 +54,7 @@ export const SCENES: Scene[] = [
     id: '1',
     era: 'present',
     title: 'The Grand Budapest Hotel',
-    sentence: 'Günümüzde genç bir kız, Yazar’ın anıtının önünde kitabı açar.',
+    sentence: 'Today, a young girl opens the book in front of the Author’s memorial.',
     assetKey: 'scene-1-book-cover',
     transition: 'zoom',
     // Kitap kapağı (kare 005).
@@ -63,8 +63,8 @@ export const SCENES: Scene[] = [
   {
     id: '2',
     era: '1968',
-    title: 'Lobi, 1968',
-    sentence: 'Genç Yazar, sönük otelde sessiz sahibi Zero Moustafa ile tanışır.',
+    title: 'The Lobby, 1968',
+    sentence: 'A young writer meets the hotel’s quiet owner, Zero Moustafa.',
     assetKey: 'scene-2-lobby-1968',
     transition: 'ratio',
     rotateHint: true,
@@ -72,24 +72,24 @@ export const SCENES: Scene[] = [
   {
     id: '3',
     era: '1932',
-    title: 'Grand Budapest, 1932',
-    sentence: 'Zubrowka’nın dağlarındaki otel, konsiyerj M. Gustave ile en parlak günlerini yaşar.',
+    title: 'The Grand Budapest, 1932',
+    sentence: 'In the mountains of Zubrowka, the hotel lives its golden age under concierge M. Gustave.',
     assetKey: 'scene-3-facade-1932',
     transition: 'ratio',
     links: [
       // Cephe karesinde (010) aynı kattaki dört pencere, merkez eksene göre simetrik.
-      { to: '3a', assetKey: 'scene-3-window-a', label: 'Konsiyerj ve lobi çocuğu', area: { x: 24.8, y: 41.6, w: 4.6, h: 8 } },
-      { to: '3b', assetKey: 'scene-3-window-b', label: 'Elmalı Çocuk tablosu', area: { x: 38.75, y: 41.6, w: 4.6, h: 8 } },
-      { to: '3c', assetKey: 'scene-3-window-c', label: 'Mendl’s pastanesi', area: { x: 57.16, y: 41.6, w: 4.6, h: 8 } },
-      { to: '3d', assetKey: 'scene-3-window-d', label: 'Çapraz Anahtarlar Derneği', area: { x: 71.11, y: 41.6, w: 4.6, h: 8 } },
+      { to: '3a', assetKey: 'scene-3-window-a', label: 'The Concierge and the Lobby Boy', area: { x: 24.8, y: 41.6, w: 4.6, h: 8 } },
+      { to: '3b', assetKey: 'scene-3-window-b', label: 'Boy with Apple', area: { x: 38.75, y: 41.6, w: 4.6, h: 8 } },
+      { to: '3c', assetKey: 'scene-3-window-c', label: 'Mendl’s', area: { x: 57.16, y: 41.6, w: 4.6, h: 8 } },
+      { to: '3d', assetKey: 'scene-3-window-d', label: 'The Society of the Crossed Keys', area: { x: 71.11, y: 41.6, w: 4.6, h: 8 } },
     ],
   },
   {
     id: '3a',
     era: '1932',
     parent: '3',
-    title: 'Konsiyerj ve lobi çocuğu',
-    sentence: 'M. Gustave, yeni lobi çocuğu Zero’yu yanına alır ve ona mesleği öğretir.',
+    title: 'The Concierge and the Lobby Boy',
+    sentence: 'M. Gustave takes the new lobby boy, Zero, under his wing.',
     assetKey: 'scene-3a-gustave-zero',
     transition: 'whipPan',
     tone: 'accent-1',
@@ -98,8 +98,8 @@ export const SCENES: Scene[] = [
     id: '3b',
     era: '1932',
     parent: '3',
-    title: 'Elmalı Çocuk',
-    sentence: 'Madame D. ölünce tablo Gustave’a kalır ve oğlu Dmitri onu cinayetle suçlar.',
+    title: 'Boy with Apple',
+    sentence: 'When Madame D. dies, the painting goes to Gustave, and her son Dmitri accuses him of murder.',
     assetKey: 'scene-3b-boy-with-apple',
     transition: 'whipPan',
     tone: 'accent-3',
@@ -109,7 +109,7 @@ export const SCENES: Scene[] = [
     era: '1932',
     parent: '3',
     title: 'Mendl’s',
-    sentence: 'Agatha, hapishaneden kaçış aletlerini pastaların içine saklayıp gönderir.',
+    sentence: 'Agatha hides the tools for a prison escape inside her pastries.',
     assetKey: 'scene-3c-mendls',
     transition: 'whipPan',
     tone: 'accent-1',
@@ -118,8 +118,8 @@ export const SCENES: Scene[] = [
     id: '3d',
     era: '1932',
     parent: '3',
-    title: 'Çapraz Anahtarlar Derneği',
-    sentence: 'Avrupa’nın konsiyerjleri, kaçan Gustave’a gizli bir ağ ile yardım eder.',
+    title: 'The Society of the Crossed Keys',
+    sentence: 'Concierges across Europe help Gustave escape through a secret network.',
     assetKey: 'scene-3d-crossed-keys',
     transition: 'whipPan',
     tone: 'accent-3',
@@ -127,16 +127,16 @@ export const SCENES: Scene[] = [
   {
     id: '4',
     era: '1968',
-    title: 'Lobi, yıllar sonra',
-    sentence: 'Zero, oteli Agatha’nın anısı için elinde tuttuğunu söyler.',
+    title: 'The Lobby, Years Later',
+    sentence: 'Zero explains that he keeps the hotel in memory of Agatha.',
     assetKey: 'scene-4-lobby-later',
     transition: 'ratio',
   },
   {
     id: '5',
     era: 'present',
-    title: 'Son',
-    sentence: 'Kız kitabı kapatır ve otel yeniden sayfalarda kalır.',
+    title: 'The End',
+    sentence: 'The girl closes the book, and the hotel stays on its pages.',
     assetKey: 'scene-5-book-closed',
     transition: 'end',
   },

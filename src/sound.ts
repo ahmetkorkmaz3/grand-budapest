@@ -19,7 +19,7 @@ export function setupSound(button: HTMLButtonElement): void {
 
   const render = (): void => {
     button.setAttribute('aria-pressed', String(on));
-    button.textContent = on ? 'Ses: açık' : 'Ses: kapalı';
+    button.textContent = on ? 'Sound: on' : 'Sound: off';
   };
 
   button.addEventListener('click', () => {

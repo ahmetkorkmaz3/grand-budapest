@@ -10,7 +10,7 @@ export function renderPlaceholder(assetKey: string, tone: Tone = 'accent-1'): HT
   el.dataset.tone = tone;
   el.dataset.assetKey = assetKey;
   el.setAttribute('role', 'img');
-  el.setAttribute('aria-label', `Yer tutucu: ${assetKey}`);
+  el.setAttribute('aria-label', `Placeholder: ${assetKey}`);
   const label = document.createElement('span');
   label.className = 'placeholder__key';
   label.textContent = assetKey;

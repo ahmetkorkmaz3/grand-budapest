@@ -44,7 +44,7 @@ export function renderScene(scene: Scene): HTMLElement {
   if (scene.links?.length) {
     const nav = document.createElement('nav');
     nav.className = 'links';
-    nav.setAttribute('aria-label', 'Pencereler');
+    nav.setAttribute('aria-label', 'Windows');
     const placed = scene.links.every((l) => l.area);
     if (placed) nav.classList.add('links--placed');
 
@@ -55,7 +55,7 @@ export function renderScene(scene: Scene): HTMLElement {
       btn.dataset.action = 'enter';
       btn.dataset.to = link.to;
       btn.dataset.zoomTarget = link.to;
-      btn.setAttribute('aria-label', link.label || `Pencere ${i + 1}`);
+      btn.setAttribute('aria-label', link.label || `Window ${i + 1}`);
       if (placed && link.area) placeArea(btn, link.area);
       const visual = renderAsset(link.assetKey, { tone: link.tone ?? 'accent-2' });
       visual.setAttribute('aria-hidden', 'true');
@@ -89,9 +89,18 @@ export function renderScene(scene: Scene): HTMLElement {
     back.type = 'button';
     back.className = 'back';
     back.dataset.action = 'exit';
-    back.textContent = 'Geri';
-    back.setAttribute('aria-label', 'Geri dön (Esc)');
+    back.textContent = 'Back';
+    back.setAttribute('aria-label', 'Back (Esc)');
     layer.append(back);
+  }
+
+  if (scene.transition === 'end') {
+    const replay = document.createElement('button');
+    replay.type = 'button';
+    replay.className = 'back replay';
+    replay.dataset.action = 'replay';
+    replay.textContent = 'Replay';
+    layer.append(replay);
   }
 
   return layer;

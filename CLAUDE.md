@@ -5,7 +5,7 @@ The Grand Budapest Hotel filminin anlatım dilini (en-boy oranı, simetri, kamer
 ## Teknoloji
 - Vite + vanilla TypeScript, tek sayfa
 - Animasyon: GSAP (oran geçişleri, zoom, whip pan)
-- Sahne geçişlerinde mümkünse View Transitions API, yoksa GSAP fallback
+- Sahne geçişleri kaydırmaya bağlı ve sarılabilir (`src/transitions.ts`, `src/timeline.ts`). View Transitions API kullanılmaz, çünkü geçişin ilerlemesini kaydırma belirler.
 - Stil: düz CSS, renkler yalnızca CSS custom property'lerden
 - Komutlar: `npm run dev`, `npm run build`, `npm run preview`
  
@@ -17,10 +17,15 @@ The Grand Budapest Hotel filminin anlatım dilini (en-boy oranı, simetri, kamer
 | 3 | Otel cephesi, 4 pencere | 1932 | 1.37 | grand | zoom (seçilen pencereye) |
 | 3a–3d | Pencerelerin içi | 1932 | 1.37 | grand | odalar arası whip pan, geri dönüşte zoom-out |
 | 4 | Lobi, yıllar sonra | 1968 | 2.39 | faded | oran değişimi |
-| 5 | Kitap kapanır | günümüz | 1.85 | present | son |
+| 5 | Kitap kapanır | günümüz | 1.85 | present | son, "Replay" düğmesi 1'e cut ile döner |
  
 Sahneler `src/scenes.ts` içinde veri olarak tanımlanır (id, dönem, oran, palet, başlık, tek cümle, asset anahtarı, geçiş tipi). Sahne motoru bu veriden çalışır; sahne eklemek kod değil veri değişikliği olmalı.
  
+## Tur
+Kaydırma tek bir tur izler. Tur sahne verisinden kurulur (`src/tour.ts`): ana akış sırayla, her sahnenin odaları `links` sırasıyla, odalardan sonra üst sahneye dönüş durağı.
+`1 → 2 → 3 → 3a → 3b → 3c → 3d → 3 (dönüş) → 4 → 5`
+Her durak ekran yüksekliğinde bir scroll snap bölümüdür. İki bölüm arasındaki kaydırma oranı geçişin ilerlemesidir: yarım kaydırma yarım zoom gösterir, geri kaydırma geçişi tersine oynatır.
+
 ## Geçiş sözlüğü (bunların dışında animasyon yok)
 - **ratio**: dönem değişimi. Letterbox bantları ~900ms ease-in-out ile açılır/kapanır, palet aynı anda geçer. Yalnızca dönem değişirken.
 - **zoom**: bir katman derine inmek / çıkmak. Hedef elemanın merkezinden ölçekleme.
@@ -35,18 +40,19 @@ Yaylanan (bounce/elastic) veya eğri yollu animasyon kullanma; hareketler düz v
 - `G` tuşu "kadraj modu"nu açar/kapatır: merkez eksen, üçte bir çizgileri, oran etiketi overlay'i.
  
 ## Paletler
-`present`, `faded`, `grand` — her biri CSS değişkenleri seti (`--bg`, `--ink`, `--accent-1`, `--accent-2`, `--accent-3`). Dönem değişince değişkenler geçiş yapar; SVG'ler renklerini bu değişkenlerden alır, böylece aynı görsel dönemle birlikte renk değiştirir.
+`present`, `faded`, `grand` — her biri CSS değişkenleri seti (`--bg`, `--ink`, `--accent-1`, `--accent-2`, `--accent-3`, `--band`). Değerler `src/palettes.ts` içinde durur ve `:root` üzerine yazılır. Dönem değişirken ara renk kaydırmayla birlikte hesaplanır; SVG'ler renklerini bu değişkenlerden alır, böylece aynı görsel dönemle birlikte renk değiştirir.
  
 ## Görseller ve içerik
 - Tüm görseller `public/assets/` altında, `src/assets.manifest.ts` üzerinden anahtarla çağrılır. Kod içinde doğrudan dosya yolu yazma.
 - Manifest'te karşılığı olmayan anahtar için yer tutucu göster: palet renginde düz blok + ortada anahtar adı (ör. `scene-3-facade`).
 - İçerik filmin kendisidir: hikâye, karakterler, mekânlar. Film kareleri, logolar ve müzik proje sahibi tarafından `public/assets/` altına eklenir ve manifest ile bağlanır. Haklar konusundan proje sahibi sorumludur.
 - Kod içinde filmin görsellerini veya logolarını yeniden çizme. Gerçek dosyalar gelene kadar yer tutucu göster.
-- Metinler kısa: sahne başına bir başlık + en fazla bir cümle, toplam 150 kelime altı. Sahne metinleri filmin özetidir. Replik alıntılarını proje sahibi ekler.
+- Metinler İngilizce ve kısa: sahne başına bir başlık + en fazla bir cümle, toplam 150 kelime altı. Arayüz etiketleri ve alt metinler de İngilizce. Sahne metinleri filmin özetidir. Replik alıntılarını proje sahibi ekler.
 - Ses varsayılan kapalı, tek bir düğmeyle açılır.
  
 ## Etkileşim ve erişilebilirlik
-- İlerleme: tıklama, ←/→ tuşları, scroll snap. Kaydırarak okunan metin yok.
+- İlerleme: kaydırma (scroll snap), ←/→ ve ↑/↓ tuşları. Tuşlar kaydırmayı geçiş süresi boyunca animasyonla yapar, geçiş kaydırmayla aynı yolu izler. Çerçeveye tıklama ilerletmez. Tıklama yalnızca düğmelerde: pencere (odaya doğrudan zoom), Back ve Esc (cepheye zoom-out), Replay (başa cut), ilerleme çubuğu. Kaydırarak okunan metin yok.
+- Kullanıcıya yön: sağda ilerleme çubuğu (her durak bir nokta, odalar küçük, mobil dikeyde altta yatay), geçiş sırasında canlı köşe etiketi (`1968 → 1932 · 1.88:1`), ilk durakta "Scroll to begin" ipucu.
 - `prefers-reduced-motion`: tüm geçişler ~200ms fade'e döner, blur yok.
 - Odak görünür, tüm etkileşimli öğeler klavyeyle erişilebilir, görsellerde alt metin manifest'ten gelir.
 - Mobil dikey ekranda frame tam genişlik, oran farkı üst/alt bantlarla gösterilir; sahne 2'de "yan çevir" ipucu.

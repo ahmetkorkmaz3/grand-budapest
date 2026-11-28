@@ -12,7 +12,7 @@ export interface Era {
 }
 
 export const ERAS: Record<EraId, Era> = {
-  present: { id: 'present', label: 'Günümüz', ratio: 1.85, palette: 'present' },
+  present: { id: 'present', label: 'Present', ratio: 1.85, palette: 'present' },
   '1968': { id: '1968', label: '1968', ratio: 2.39, palette: 'faded' },
   '1932': { id: '1932', label: '1932', ratio: 1.37, palette: 'grand' },
 };

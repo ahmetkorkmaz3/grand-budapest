@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr" data-palette="present">
+<html lang="en" data-palette="present">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -10,7 +10,7 @@
     <h1 class="sr-only">Grand Budapest</h1>
     <!-- Scroll snap bölümleri. İçerik yok, yalnızca kaydırma konumu. -->
     <div class="snap-track" id="snap-track" aria-hidden="true"></div>
-    <main class="stage" aria-roledescription="sahne gösterimi">
+    <main class="stage" aria-roledescription="scene viewer">
       <div class="frame" id="frame" tabindex="-1">
         <!-- Kadraj modu (G): merkez eksen, üçte bir çizgileri, oran etiketi. -->
         <div class="guides" id="guides" aria-hidden="true" hidden>
@@ -22,9 +22,11 @@
           <span class="guides__ratio" id="guides-ratio"></span>
         </div>
       </div>
-      <p class="rotate-hint" id="rotate-hint">Daha geniş kadraj için telefonu yan çevirin.</p>
+      <p class="rotate-hint" id="rotate-hint">Rotate your phone for the wide frame.</p>
+      <p class="scroll-hint" id="scroll-hint" aria-hidden="true">Scroll to begin ↓</p>
+      <nav class="rail" id="rail" aria-label="Scenes"></nav>
       <p class="era-label" id="era-label" aria-hidden="true"></p>
-      <button type="button" class="sound" id="sound" aria-label="Ses" aria-pressed="false" hidden></button>
+      <button type="button" class="sound" id="sound" aria-label="Sound" aria-pressed="false" hidden></button>
       <p class="sr-only" id="announcer" aria-live="polite"></p>
     </main>
     <!-- whipPan için yalnızca yatay bulanıklık. -->
