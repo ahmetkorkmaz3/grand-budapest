@@ -18,7 +18,8 @@ export interface Floor {
 function fromV1(id: string, floorId: string): Scene {
   const s = getScene(id);
   if (!s) throw new Error(`v1 sahnesi yok: ${id}`);
-  return { ...s, id: `v2-${id}`, parent: floorId, transition: 'cut', links: undefined, zoomArea: undefined, rotateHint: undefined };
+  // Son sahne Replay düğmesini korur (transition 'end').
+  return { ...s, id: `v2-${id}`, parent: floorId, transition: s.transition === 'end' ? 'end' : 'cut', links: undefined, zoomArea: undefined, rotateHint: undefined };
 }
 
 /** v2 için yazılmış oda: görseli src/v2/assets.v2.ts içinde. */
@@ -106,15 +107,45 @@ export const FLOORS: Floor[] = [
   },
 ];
 
-/** Asansör turu: lobi → 1 → 2 → 3 → 4 → 5 → lobi. Son adımda asansör tek seferde iner. */
+/**
+ * Bir kat ziyareti: asansör kata gelir, sonra bu ziyaretin odaları sırayla gezilir.
+ * Lobi iki kez ziyaret edilir: başta ilk iki oda, sonda son iki oda.
+ */
 export interface Ride {
   index: number;
   floor: Floor;
+  rooms: number[];
 }
 
 export function buildRide(): Ride[] {
-  const order = [...FLOORS.slice().sort((a, b) => a.level - b.level), FLOORS[0]];
-  return order.map((floor, index) => ({ index, floor }));
+  const byLevel = [...FLOORS].sort((a, b) => a.level - b.level);
+  const lobby = byLevel[0];
+  const visits: Array<[Floor, number[]]> = [
+    [lobby, [0, 1]],
+    ...byLevel.slice(1).map((f): [Floor, number[]] => [f, f.rooms.map((_, i) => i)]),
+    [lobby, [2, 3]],
+  ];
+  return visits.map(([floor, rooms], index) => ({ index, floor, rooms }));
+}
+
+/** Kaydırma turundaki bir durak: bir katın kesiti (room null) veya bir oda. */
+export interface Stop {
+  index: number;
+  ride: Ride;
+  floor: Floor;
+  room: number | null;
+  label: string;
+}
+
+export function buildStops(): Stop[] {
+  const stops: Stop[] = [];
+  for (const ride of buildRide()) {
+    stops.push({ index: stops.length, ride, floor: ride.floor, room: null, label: ride.floor.plate });
+    for (const r of ride.rooms) {
+      stops.push({ index: stops.length, ride, floor: ride.floor, room: r, label: roomLabel(ride.floor, r) });
+    }
+  }
+  return stops;
 }
 
 export function roomLabel(floor: Floor, i: number): string {

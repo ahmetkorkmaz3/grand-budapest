@@ -3,9 +3,9 @@ import { ERAS, formatEraLabel } from '../eras';
 import { FrameController } from '../frame';
 import { registerV2Assets } from './assets.v2';
 import { renderDial } from './dial';
+import { HotelTour, type RenderState } from './elevator';
+import { FLOORS, type Stop } from './hotel';
 import { renderPartCard } from './partCard';
-import { Elevator } from './elevator';
-import { FLOORS, type Floor, type Ride } from './hotel';
 
 const root = document.documentElement;
 const frameEl = document.getElementById('frame')!;
@@ -29,85 +29,102 @@ const placeDial = (): void => {
 };
 placeDial();
 narrow.addEventListener('change', placeDial);
-const dial = renderDial(dialHost, FLOORS, (level) => void elevator.goToLevel(level));
+
+let tour: HotelTour;
+const dial = renderDial(dialHost, FLOORS, (level) => {
+  const floor = FLOORS.find((f) => f.level === level);
+  if (floor) void tour.jumpTo(tour.sectionStopOf(floor.id));
+});
 const partCard = renderPartCard(frameEl);
 
-function onRender(level: number, from: Floor, to: Floor | null, p: number, ratio: number): void {
-  const a = ERAS[from.era];
-  const b = to ? ERAS[to.era] : a;
-  const r = `${ratio.toFixed(2)}:1`;
-  labelEl.textContent = to && a !== b && p > 0 ? `${a.label} → ${b.label} · ${r}` : `${formatEraLabel(p < 0.5 ? a : b)}`;
+/** Her çizimde: köşe etiketi, gösterge, başlık kartı, ipuçları. */
+function onRender(s: RenderState): void {
+  const a = ERAS[s.eraA];
+  const b = ERAS[s.eraB];
+  const r = `${s.ratio.toFixed(2)}:1`;
+  labelEl.textContent = a !== b && s.t > 0 && s.t < 1 ? `${a.label} → ${b.label} · ${r}` : formatEraLabel(s.t < 0.5 ? a : b);
   guidesRatio.textContent = r;
-  dial.set(level);
-  partCard.update(from, to, p);
-  if (level < 0.02 && elevator?.current.index === 0) root.dataset.scrollHint = '';
-  else delete root.dataset.scrollHint;
+  dial.set(s.level);
+  if (s.card) partCard.update(s.card.from, s.card.to, s.card.p);
+  else partCard.update(FLOORS[0], null, 0);
+  root.toggleAttribute('data-in-room', s.roomVisible);
+  root.toggleAttribute('data-scroll-hint', s.pos < 0.02);
 }
 
-function onLand(ride: Ride): void {
-  dial.setCurrent(ride.floor.level);
-  // Lobinin oranı 2.39: dar dikey ekranda "yan çevir" ipucu.
-  root.toggleAttribute('data-rotate-hint', ride.floor.era === '1968');
-  const end = ride.index === elevator?.ride.length - 1;
-  announcer.textContent = ride.floor.level === 0 ? (end ? 'Lobby. End of the ride.' : 'Lobby.') : `Floor ${ride.floor.level}. ${ride.floor.plate}.`;
+/** Bir durağa varılınca: duyuru, gösterge, yan çevir ipucu. */
+function onLand(stop: Stop): void {
+  dial.setCurrent(stop.floor.level);
+  const era = stop.room === null ? stop.floor.era : stop.floor.rooms[stop.room].era;
+  // 2.39 oranlı lobide dar dikey ekranda "yan çevir" ipucu.
+  root.toggleAttribute('data-rotate-hint', era === '1968');
+  if (stop.room === null) {
+    announcer.textContent = stop.floor.level === 0 ? 'Lobby.' : `Floor ${stop.floor.level}. ${stop.floor.plate}.`;
+  } else {
+    const n = stop.ride.rooms.indexOf(stop.room) + 1;
+    announcer.textContent = `${stop.floor.plate}, room ${n} of ${stop.ride.rooms.length}. ${stop.label}.`;
+  }
 }
 
-let elevator: Elevator;
-elevator = new Elevator(frameEl, frame, track, {
-  onRender,
-  onLand,
-  onRoom(scene, floor) {
-    root.toggleAttribute('data-in-room', !!scene);
-    announcer.textContent = scene ? scene.title || 'Room' : floor.plate;
-  },
-});
-onLand(elevator.current);
-
+tour = new HotelTour(frameEl, frame, track, { onRender, onLand });
+onLand(tour.current);
+// Yalnızca geliştirme: tarayıcı konsolunda test için.
+if (import.meta.env.DEV) (window as unknown as { __tour: HotelTour }).__tour = tour;
 void preloadAssets();
+
+/** Odadan o katın kesitine dönüş. */
+function backToFloor(): void {
+  const stop = tour.current;
+  if (stop.room !== null) void tour.jumpTo(tour.sectionStopOf(stop.floor.id));
+}
 
 window.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
-  if (elevator.inRoom) {
-    if (e.key === 'ArrowRight') void elevator.roomStep(1);
-    else if (e.key === 'ArrowLeft') void elevator.roomStep(-1);
-    else if (e.key === 'Escape') void elevator.closeRoom();
-    else return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
     e.preventDefault();
-    return;
-  }
-  if (e.key === 'ArrowDown') {
+    void tour.step(1);
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
     e.preventDefault();
-    void elevator.step(1);
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    void elevator.step(-1);
+    void tour.step(-1);
+  } else if (e.key === 'Escape') {
+    backToFloor();
   } else if (e.key === 'g' || e.key === 'G') {
     guides.hidden = !guides.hidden;
     announcer.textContent = guides.hidden ? 'Framing guides off' : 'Framing guides on';
   }
 });
 
+// Tıklama yalnızca düğmelerde çalışır: oda hücresi, Back, ‹ ›, Replay.
 frameEl.addEventListener('click', (e) => {
   const el = (e.target as Element).closest<HTMLElement>('[data-action]');
   if (!el) return;
-  if (el.dataset.action === 'room' && el.dataset.floor) void elevator.openRoom(el.dataset.floor, Number(el.dataset.room));
-  else if (el.dataset.action === 'exit') void elevator.closeRoom();
-  else if (el.dataset.action === 'room-next') void elevator.roomStep(1);
-  else if (el.dataset.action === 'room-prev') void elevator.roomStep(-1);
+  const action = el.dataset.action;
+  if (action === 'room' && el.dataset.floor) void tour.jumpTo(tour.roomStopOf(el.dataset.floor, Number(el.dataset.room)));
+  else if (action === 'exit') backToFloor();
+  else if (action === 'step-next') void tour.step(1);
+  else if (action === 'step-prev') void tour.step(-1);
+  else if (action === 'replay') void tour.jumpTo(0);
 });
 
-// Telefonda odadayken yatay parmak hareketi komşu odaya geçer.
+// Telefonda odadayken yatay parmak hareketi komşu durağa gider. Dikey hareket kaydırmadır.
 const SWIPE_MIN = 50;
 let touchStart: { x: number; y: number } | null = null;
-window.addEventListener('touchstart', (e) => {
-  const t = e.touches[0];
-  touchStart = t ? { x: t.clientX, y: t.clientY } : null;
-}, { passive: true });
-window.addEventListener('touchend', (e) => {
-  const t = e.changedTouches[0];
-  if (!touchStart || !t || !elevator.inRoom) return;
-  const dx = t.clientX - touchStart.x;
-  const dy = t.clientY - touchStart.y;
-  touchStart = null;
-  if (Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > Math.abs(dy)) void elevator.roomStep(dx < 0 ? 1 : -1);
-}, { passive: true });
+window.addEventListener(
+  'touchstart',
+  (e) => {
+    const t = e.touches[0];
+    touchStart = t ? { x: t.clientX, y: t.clientY } : null;
+  },
+  { passive: true },
+);
+window.addEventListener(
+  'touchend',
+  (e) => {
+    const t = e.changedTouches[0];
+    if (!touchStart || !t || tour.current.room === null) return;
+    const dx = t.clientX - touchStart.x;
+    const dy = t.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > Math.abs(dy)) void tour.step(dx < 0 ? 1 : -1);
+  },
+  { passive: true },
+);

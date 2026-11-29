@@ -70,7 +70,8 @@ Her aşamada önce planı göster, sonra uygula; aşama bitince çalıştırma t
 v1 ile yan yana duran ikinci sürüm. Hangisinin kullanılacağına proje sahibi karar verir. v2 geliştirirken v1 dosyalarını değiştirme; ortak modüller (`frame`, `palettes`, `transitions`, `assets`, `render`, `eras`, `motion`) yalnızca kullanılır.
 - Giriş: `v2/index.html`, kod `src/v2/`. `vite.config.ts` iki sayfayı da derler.
 - Otel kesiti: lobi (1968) ve filmin beş bölümü (Part 1–5, 1932) üst üste katlar. Her katta ortada asansör boşluğu, iki yanında ikişer oda. Veri `src/v2/hotel.ts`.
-- Dikey kaydırma asansördür: lobi → 1 → 2 → 3 → 4 → 5 → lobi. Kabin çerçevenin ortasında sabit, bina arkada kayar. Dönem değişen katlar arasında oran ve palet kaydırmayla geçer.
+- Kaydırma bütün turu yönetir (31 durak): her kat ziyaretinde kesit → oda 1 → … → oda 4, sonra bir sonraki kat. Lobi iki kez ziyaret edilir: başta ilk iki oda, sonda son iki oda. Sıra: lobi → 1 → 2 → 3 → 4 → 5 → lobi.
+- İki durak arasındaki geçiş fazlardan oluşur (`src/v2/elevator.ts`): kesit → oda zoom-in, oda → oda whipPan, son oda → sonraki kat önce zoom-out sonra asansör. Kaydırma oranı fazları sırayla oynatır, geri kaydırma tersine oynatır. Kabin çerçevenin ortasında sabit, bina arkada kayar. Dönem değişirken oran ve palet kaydırmayla geçer.
 - Kat göstergesi (yarım daire, ibreli) çerçevenin üstünde. Kat numaraları düğmedir.
-- Odaya tıklama zoom ile girer, Esc veya Back zoom-out ile çıkar, odada ←/→ aynı kattaki odalar arasında whipPan yapar. Oda açıkken kaydırma kilitlidir.
+- ↑/↓, ←/→ ve odadaki ‹ › komşu durağa gider. Hücreye tıklama o odaya, gösterge o kata doğrudan gider. Esc veya Back o katın kesitine döner. Son odada Replay başa döner. Kaydırma hiçbir durumda kilitli değildir.
 - Metin sınırı v2 için oda başına bir başlık + bir cümle. Toplam 150 kelime sınırı v2'de geçerli değil.
