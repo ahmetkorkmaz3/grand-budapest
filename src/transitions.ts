@@ -80,15 +80,6 @@ export function whipPlayer(from: HTMLElement, to: HTMLElement, dir: 1 | -1): Pla
   };
 }
 
-/** cut: içerik ortada anında değişir. Dönem geçişinde bantlar ve palet buna eşlik eder. */
-export function cutPlayer(from: HTMLElement, to: HTMLElement): Player {
-  return (p) => {
-    const showTo = p >= 0.5;
-    from.style.visibility = showTo ? 'hidden' : '';
-    to.style.visibility = showTo ? '' : 'hidden';
-  };
-}
-
 /** Reduced motion: yeni katman eskinin üstünde belirir. Hareket ve bulanıklık yok. */
 export function fadePlayer(from: HTMLElement, to: HTMLElement): Player {
   from.style.zIndex = '1';

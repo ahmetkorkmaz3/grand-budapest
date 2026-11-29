@@ -1,11 +1,10 @@
-import { preloadAssets, reportMissingKeys } from './assets';
+import { preloadAssets } from './assets';
 import { ERAS, formatEraLabel } from './eras';
 import { FrameController } from './frame';
-import { setupSound } from './sound';
-import { allAssetKeys } from './scenes';
-import { Timeline } from './timeline';
-import type { Stop } from './tour';
-import { validateScenes } from './validate';
+import { renderDial } from './dial';
+import { HotelTour, type RenderState } from './elevator';
+import { FLOORS, type Stop } from './hotel';
+import { renderPartCard } from './partCard';
 
 const root = document.documentElement;
 const frameEl = document.getElementById('frame')!;
@@ -14,111 +13,116 @@ const announcer = document.getElementById('announcer')!;
 const track = document.getElementById('snap-track')!;
 const guides = document.getElementById('guides')!;
 const guidesRatio = document.getElementById('guides-ratio')!;
-const rail = document.getElementById('rail')!;
 
-validateScenes();
+const frame = new FrameController(frameEl, ERAS['1968'].ratio);
 
-const frame = new FrameController(frameEl, ERAS.present.ratio);
-let railButtons: HTMLButtonElement[] = [];
-let railFill: HTMLElement | null = null;
-let stopCount = 1;
+// Gösterge çerçevenin içinde, üstte ortada durur: kameranın bir parçası.
+// Dar dikey ekranda çerçeve alçak olduğu için gösterge çerçevenin üstündeki banda geçer.
+const dialHost = document.getElementById('dial')!;
+const stage = frameEl.parentElement!;
+const narrow = window.matchMedia('(max-width: 600px) and (orientation: portrait)');
+const placeDial = (): void => {
+  if (narrow.matches) stage.insertBefore(dialHost, frameEl);
+  else frameEl.append(dialHost);
+};
+placeDial();
+narrow.addEventListener('change', placeDial);
 
-/** Her çizimde: köşe etiketi, kadraj etiketi, ilerleme çubuğu, scroll ipucu. */
-function onRender(pos: number, from: Stop, to: Stop | null, p: number): void {
-  const a = ERAS[from.scene.era];
-  const b = to ? ERAS[to.scene.era] : a;
-  const ratio = `${frame.ratio.toFixed(2)}:1`;
-  // Dönem değişirken etiket canlı değişir: "1968 → 1932 · 1.88:1".
-  labelEl.textContent = to && a !== b && p > 0 ? `${a.label} → ${b.label} · ${ratio}` : formatEraLabel(p < 0.5 ? a : b);
-  guidesRatio.textContent = ratio;
-  railFill?.style.setProperty('--progress', String(pos / Math.max(1, stopCount - 1)));
-  // Kaydırma sırasında en yakın durak dolu görünür.
-  const nearest = Math.round(pos);
-  railButtons.forEach((btn, i) => btn.classList.toggle('is-near', i === nearest));
-  if (pos < 0.02) root.dataset.scrollHint = '';
-  else delete root.dataset.scrollHint;
+let tour: HotelTour;
+const dial = renderDial(dialHost, FLOORS, (level) => {
+  const floor = FLOORS.find((f) => f.level === level);
+  if (floor) void tour.jumpTo(tour.sectionStopOf(floor.id));
+});
+const partCard = renderPartCard(frameEl);
+
+/** Her çizimde: köşe etiketi, gösterge, başlık kartı, ipuçları. */
+function onRender(s: RenderState): void {
+  const a = ERAS[s.eraA];
+  const b = ERAS[s.eraB];
+  const r = `${s.ratio.toFixed(2)}:1`;
+  labelEl.textContent = a !== b && s.t > 0 && s.t < 1 ? `${a.label} → ${b.label} · ${r}` : formatEraLabel(s.t < 0.5 ? a : b);
+  guidesRatio.textContent = r;
+  dial.set(s.level);
+  if (s.card) partCard.update(s.card.from, s.card.to, s.card.p);
+  else partCard.update(FLOORS[0], null, 0);
+  root.toggleAttribute('data-in-room', s.roomVisible);
+  root.toggleAttribute('data-scroll-hint', s.pos < 0.02);
 }
 
-/** Bir durağa varılınca: duyuru, ilerleme çubuğu, ipuçları. */
+/** Bir durağa varılınca: duyuru, gösterge, yan çevir ipucu. */
 function onLand(stop: Stop): void {
-  const era = ERAS[stop.scene.era];
-  announcer.textContent = [`${stop.index + 1} of ${stopCount}`, era.label, stop.label].join('. ');
-  railButtons.forEach((btn, i) => {
-    if (i === stop.index) btn.setAttribute('aria-current', 'step');
-    else btn.removeAttribute('aria-current');
-  });
-  if (stop.scene.rotateHint) root.dataset.rotateHint = '';
-  else delete root.dataset.rotateHint;
+  dial.setCurrent(stop.floor.level);
+  const era = stop.room === null ? stop.floor.era : stop.floor.rooms[stop.room].era;
+  // 2.39 oranlı lobide dar dikey ekranda "yan çevir" ipucu.
+  root.toggleAttribute('data-rotate-hint', era === '1968');
+  if (stop.room === null) {
+    announcer.textContent = stop.floor.level === 0 ? 'Lobby.' : `Floor ${stop.floor.level}. ${stop.floor.plate}.`;
+  } else {
+    const n = stop.ride.rooms.indexOf(stop.room) + 1;
+    announcer.textContent = `${stop.floor.plate}, room ${n} of ${stop.ride.rooms.length}. ${stop.label}.`;
+  }
 }
 
-const timeline = new Timeline(frameEl, frame, track, { onRender, onLand });
-stopCount = timeline.stops.length;
-buildRail();
-onLand(timeline.current);
+tour = new HotelTour(frameEl, frame, track, { onRender, onLand });
+onLand(tour.current);
+// Yalnızca geliştirme: tarayıcı konsolunda test için.
+if (import.meta.env.DEV) (window as unknown as { __tour: HotelTour }).__tour = tour;
+void preloadAssets();
 
-setupSound(document.getElementById('sound') as HTMLButtonElement);
-reportMissingKeys(allAssetKeys());
-// SVG'ler yüklenince geçerli durağı görselle yeniden çiz.
-void preloadAssets().then(() => timeline.refresh());
-
-/** İlerleme çubuğu: her durak bir nokta. Odalar küçük nokta. Tıklayınca o durağa gider. */
-function buildRail(): void {
-  const list = document.createElement('ol');
-  list.className = 'rail__list';
-  railButtons = timeline.stops.map((stop) => {
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `rail__dot rail__dot--d${stop.depth}`;
-    btn.setAttribute('aria-label', stop.label);
-    const name = document.createElement('span');
-    name.className = 'rail__name';
-    name.setAttribute('aria-hidden', 'true');
-    name.textContent = stop.label;
-    btn.append(name);
-    btn.addEventListener('click', () => void timeline.jumpTo(stop.index, false));
-    li.append(btn);
-    list.append(li);
-    return btn;
-  });
-  railFill = document.createElement('span');
-  railFill.className = 'rail__fill';
-  railFill.setAttribute('aria-hidden', 'true');
-  rail.replaceChildren(railFill, list);
+/** Odadan o katın kesitine dönüş. */
+function backToFloor(): void {
+  const stop = tour.current;
+  if (stop.room !== null) void tour.jumpTo(tour.sectionStopOf(stop.floor.id));
 }
 
 window.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
     e.preventDefault();
-    void timeline.step(1);
-  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    void tour.step(1);
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
     e.preventDefault();
-    void timeline.step(-1);
+    void tour.step(-1);
   } else if (e.key === 'Escape') {
-    exitRoom();
+    backToFloor();
   } else if (e.key === 'g' || e.key === 'G') {
-    toggleGuides();
+    guides.hidden = !guides.hidden;
+    announcer.textContent = guides.hidden ? 'Framing guides off' : 'Framing guides on';
   }
 });
 
-/** Odadan cepheye dönüş: dönüş durağına zoom-out. */
-function exitRoom(): void {
-  const parent = timeline.current.scene.parent;
-  if (parent) void timeline.jumpTo(timeline.indexOf(parent, true));
-}
-
-/** Kadraj modu: merkez eksen, üçte bir çizgileri, oran etiketi. */
-function toggleGuides(): void {
-  guides.hidden = !guides.hidden;
-  announcer.textContent = guides.hidden ? 'Framing guides off' : 'Framing guides on';
-}
-
-// Tıklama yalnızca düğmelerde çalışır: pencere, Back, Replay.
+// Tıklama yalnızca düğmelerde çalışır: oda hücresi, Back, ‹ ›, Replay.
 frameEl.addEventListener('click', (e) => {
   const el = (e.target as Element).closest<HTMLElement>('[data-action]');
   if (!el) return;
-  if (el.dataset.action === 'enter' && el.dataset.to) void timeline.jumpTo(timeline.indexOf(el.dataset.to));
-  else if (el.dataset.action === 'exit') exitRoom();
-  else if (el.dataset.action === 'replay') void timeline.jumpTo(0);
+  const action = el.dataset.action;
+  if (action === 'room' && el.dataset.floor) void tour.jumpTo(tour.roomStopOf(el.dataset.floor, Number(el.dataset.room)));
+  else if (action === 'exit') backToFloor();
+  else if (action === 'step-next') void tour.step(1);
+  else if (action === 'step-prev') void tour.step(-1);
+  else if (action === 'replay') void tour.jumpTo(0);
 });
+
+// Telefonda odadayken yatay parmak hareketi komşu durağa gider. Dikey hareket kaydırmadır.
+const SWIPE_MIN = 50;
+let touchStart: { x: number; y: number } | null = null;
+window.addEventListener(
+  'touchstart',
+  (e) => {
+    const t = e.touches[0];
+    touchStart = t ? { x: t.clientX, y: t.clientY } : null;
+  },
+  { passive: true },
+);
+window.addEventListener(
+  'touchend',
+  (e) => {
+    const t = e.changedTouches[0];
+    if (!touchStart || !t || tour.current.room === null) return;
+    const dx = t.clientX - touchStart.x;
+    const dy = t.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > Math.abs(dy)) void tour.step(dx < 0 ? 1 : -1);
+  },
+  { passive: true },
+);

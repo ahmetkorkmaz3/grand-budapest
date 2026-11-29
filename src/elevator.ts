@@ -1,9 +1,9 @@
 import { gsap } from 'gsap';
-import { ERAS, type EraId } from '../eras';
-import type { FrameController } from '../frame';
-import { FADE_MOTION, WHIP_MOTION, ZOOM_MOTION, prefersReducedMotion } from '../motion';
-import { applyPalette } from '../palettes';
-import { renderScene } from '../render';
+import { ERAS, type EraId } from './eras';
+import type { FrameController } from './frame';
+import { FADE_MOTION, WHIP_MOTION, ZOOM_MOTION, prefersReducedMotion } from './motion';
+import { applyPalette } from './palettes';
+import { renderScene } from './render';
 import {
   clearWhipBlur,
   fadePlayer,
@@ -12,7 +12,7 @@ import {
   whipPlayer,
   zoomPlayer,
   type Player,
-} from '../transitions';
+} from './transitions';
 import { FLOORS, buildStops, type Floor, type Stop } from './hotel';
 import { renderSection, type Section } from './section';
 

@@ -1,5 +1,5 @@
-import type { EraId } from '../eras';
-import { getScene, type Scene } from '../scenes';
+import type { EraId } from './eras';
+import type { Scene } from './scenes';
 
 /** Kesitteki bir kat. level 0 lobi, 1–5 filmin bölümleri. */
 export interface Floor {
@@ -14,17 +14,9 @@ export interface Floor {
   rooms: Scene[];
 }
 
-/** v1 sahnesini v2 odası olarak kullanır: aynı görsel ve metin, odaya ait üst kat. */
-function fromV1(id: string, floorId: string): Scene {
-  const s = getScene(id);
-  if (!s) throw new Error(`v1 sahnesi yok: ${id}`);
-  // Son sahne Replay düğmesini korur (transition 'end').
-  return { ...s, id: `v2-${id}`, parent: floorId, transition: s.transition === 'end' ? 'end' : 'cut', links: undefined, zoomArea: undefined, rotateHint: undefined };
-}
-
-/** v2 için yazılmış oda: görseli src/v2/assets.v2.ts içinde. */
-function room(floorId: string, key: string, title: string, sentence: string): Scene {
-  return { id: `v2-${key}`, era: '1932', title, sentence, assetKey: `v2-${key}`, transition: 'cut', parent: floorId };
+/** Bir oda. Görselin anahtarı odanın anahtarıdır (src/assets.manifest.ts). */
+function room(floorId: string, key: string, title: string, sentence: string, extra: Partial<Scene> = {}): Scene {
+  return { id: key, era: '1932', title, sentence, assetKey: key, parent: floorId, ...extra };
 }
 
 /**
@@ -38,7 +30,12 @@ export const FLOORS: Floor[] = [
     short: 'L',
     plate: 'Lobby',
     era: '1968',
-    rooms: [fromV1('1', 'lobby'), fromV1('2', 'lobby'), fromV1('4', 'lobby'), fromV1('5', 'lobby')],
+    rooms: [
+      room('lobby', 'scene-1-book-cover', 'The Grand Budapest Hotel', 'Today, a young girl opens the book in front of the Author’s memorial.', { era: 'present' }),
+      room('lobby', 'scene-2-lobby-1968', 'The Lobby, 1968', 'A young writer meets the hotel’s quiet owner, Zero Moustafa.', { era: '1968' }),
+      room('lobby', 'scene-4-lobby-later', 'The Lobby, Years Later', 'Zero explains that he keeps the hotel in memory of Agatha.', { era: '1968' }),
+      room('lobby', 'scene-5-book-closed', 'The End', 'The girl closes the book, and the hotel stays on its pages.', { era: 'present', end: true }),
+    ],
   },
   {
     id: 'p1',
@@ -47,8 +44,8 @@ export const FLOORS: Floor[] = [
     plate: 'Part 1 · M. Gustave',
     era: '1932',
     rooms: [
-      fromV1('3', 'p1'),
-      fromV1('3a', 'p1'),
+      room('p1', 'scene-3-facade-1932', 'The Grand Budapest, 1932', 'In the mountains of Zubrowka, the hotel lives its golden age under concierge M. Gustave.'),
+      room('p1', 'scene-3a-gustave-zero', 'The Concierge and the Lobby Boy', 'M. Gustave takes the new lobby boy, Zero, under his wing.'),
       room('p1', 'p1-madame-d', 'Madame D.', 'A rich and frightened guest leaves the hotel, sure she will never see Gustave again.'),
       room('p1', 'p1-agatha', 'Agatha', 'Zero falls in love with Agatha, an apprentice at Mendl’s bakery.'),
     ],
@@ -63,7 +60,7 @@ export const FLOORS: Floor[] = [
       room('p2', 'p2-news', 'News from Lutz', 'A newspaper reports that Madame D. is dead.'),
       room('p2', 'p2-lying-in-state', 'Lying in State', 'Gustave and Zero travel to Schloss Lutz to say goodbye to her.'),
       room('p2', 'p2-will', 'The Last Will', 'Deputy Kovacs reads that Madame D. leaves the painting Boy with Apple to Gustave.'),
-      { ...fromV1('3b', 'p2'), sentence: 'Gustave takes the painting, and her son Dmitri accuses him of murder.' },
+      room('p2', 'scene-3b-boy-with-apple', 'Boy with Apple', 'Gustave takes the painting, and her son Dmitri accuses him of murder.'),
     ],
   },
   {
@@ -86,7 +83,7 @@ export const FLOORS: Floor[] = [
     plate: 'Part 4 · The Society of the Crossed Keys',
     era: '1932',
     rooms: [
-      fromV1('3d', 'p4'),
+      room('p4', 'scene-3d-crossed-keys', 'The Society of the Crossed Keys', 'Concierges across Europe help Gustave escape through a secret network.'),
       room('p4', 'p4-peak', 'Gabelmeister’s Peak', 'Gustave and Zero go up the mountain to meet the missing butler, Serge X.'),
       room('p4', 'p4-monastery', 'The Monastery', 'Serge X tells Gustave that a second copy of the will exists.'),
       room('p4', 'p4-chase', 'The Chase', 'Zero and Gustave chase the killer Jopling down a ski run on a sled.'),

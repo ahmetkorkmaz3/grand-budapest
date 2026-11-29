@@ -1,4 +1,4 @@
-import { renderAsset } from '../assets';
+import { renderAsset } from './assets';
 import { roomLabel, type Floor } from './hotel';
 
 export interface Section {
