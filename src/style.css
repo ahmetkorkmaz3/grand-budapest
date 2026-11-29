@@ -221,55 +221,298 @@ body {
   white-space: nowrap;
 }
 
-/* Kadraj modu */
+/* Kadraj modu (G): her dönemde ve fotoğrafın üstünde görünür. Açık çizgi + koyu kontur. */
 .guides {
   position: absolute;
   inset: 0;
   z-index: 10;
   pointer-events: none;
+  --guide: var(--bg);
+  --guide-edge: color-mix(in srgb, var(--band) 75%, transparent);
 }
 
 .guides[hidden] {
   display: none;
 }
 
+/* Hafif karartma: çizgiler hem duvarda hem fotoğrafta okunur. */
+.guides::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--band) 14%, transparent);
+}
+
 .guides__line {
   position: absolute;
-  background: var(--ink);
-  opacity: 0.45;
+  background: var(--guide);
+  box-shadow: 0 0 0 1px var(--guide-edge);
 }
 
 .guides__line--v {
   top: 0;
   bottom: 0;
-  width: 1px;
+  width: 2px;
+  translate: -1px 0;
 }
 
 .guides__line--h {
   left: 0;
   right: 0;
-  height: 1px;
+  height: 2px;
+  translate: 0 -1px;
 }
 
+/* Kadraj sınırı: oran değişiminde çerçevenin kenarını gösterir. */
+.guides__edge {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 3px var(--accent-3),
+    inset 0 0 0 4px var(--guide-edge);
+}
+
+/* Merkez eksen: kesikli, vurgu renginde. */
 .guides__axis {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 50%;
-  border-left: 1px dashed var(--accent-3);
+  width: 3px;
+  translate: -50% 0;
+  background: repeating-linear-gradient(to bottom, var(--accent-3) 0 12px, transparent 12px 20px);
+  filter: drop-shadow(0 0 1px var(--band));
+}
+
+.guides__cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(24px, 5cqh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 2px solid var(--accent-3);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--guide-edge), inset 0 0 0 1px var(--guide-edge);
 }
 
 .guides__ratio {
   position: absolute;
-  top: 3%;
-  left: 50%;
-  translate: -50% 0;
-  padding: 0.2em 0.6em;
-  background: var(--ink);
+  top: 4%;
+  left: 3%;
+  padding: 0.35em 0.8em;
+  background: var(--band);
+  border: 2px solid var(--accent-3);
+  color: var(--accent-3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: max(12px, 2.8cqh);
+  letter-spacing: 0.1em;
+}
+
+/* Sağ üst köşe düğmeleri: kullanım penceresi ve kadraj modu. */
+.controls {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+}
+
+.control {
+  min-height: 32px;
+  padding: 0.3em 0.8em;
+  border: 1px solid var(--bg);
+  background: transparent;
   color: var(--bg);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: max(11px, 2.4cqh);
+  font-size: 12px;
   letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.control--round {
+  width: 32px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 15px;
+}
+
+.control kbd {
+  margin-left: 0.4em;
+  padding: 0 0.35em;
+  border: 1px solid currentColor;
+  font: inherit;
+}
+
+.control:hover,
+.control[aria-pressed='true'] {
+  background: var(--bg);
+  color: var(--band);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--bg);
+  outline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  .control {
+    min-height: 44px;
+  }
+
+  .control--round {
+    width: 44px;
+  }
+}
+
+/* Kullanım penceresi: başlık kartıyla aynı çift çizgili kenarlık, ortada ve simetrik. */
+:root:has(.intro[open]) {
+  overflow: hidden;
+}
+
+.intro {
+  width: min(92vw, 520px);
+  max-height: 90dvh;
+  padding: 0;
+  border: 3px double var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 0 0 8px var(--bg), 0 0 0 9px color-mix(in srgb, var(--ink) 50%, transparent);
+  text-align: center;
+}
+
+.intro::backdrop {
+  background: color-mix(in srgb, var(--band) 78%, transparent);
+}
+
+.intro[open],
+.intro[open]::backdrop {
+  animation: intro-fade 300ms ease-out;
+}
+
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.intro__body {
+  padding: 28px 24px 22px;
+}
+
+.intro__eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+
+.intro__title {
+  margin: 0.4em 0 0;
+  font-weight: normal;
+  font-size: 26px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.intro__lead {
+  margin: 0.6em auto 1.2em;
+  max-width: 32ch;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.intro__list {
+  margin: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+/* Her satır: solda hareket, sağda sonucu. Ortadaki çizgi merkez ekseni izler. */
+.intro__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.intro__row dt {
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+
+.intro__row dd {
+  margin: 0;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.intro kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.35em;
+  border: 1px solid var(--ink);
+  border-bottom-width: 2px;
+  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+}
+
+.intro__actions {
+  margin: 20px 0 0;
+}
+
+.intro__begin {
+  padding: 0.55em 2.4em;
+  border: 0;
+  background: var(--ink);
+  color: var(--bg);
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.intro__begin:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.intro__note {
+  margin: 14px 0 0;
+  font-size: 12px;
+}
+
+/* Dokunmatik ekranda klavye satırları gizli, dokunma satırları görünür. */
+.intro__row--touch,
+.intro__touch-only {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .intro__row--pointer {
+    display: none;
+  }
+
+  .intro__row--touch {
+    display: grid;
+  }
+
+  .intro__touch-only {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro[open],
+  .intro[open]::backdrop {
+    animation: none;
+  }
 }
 
 /* Scroll ipucu: yalnızca ilk durakta, alt bantta. */

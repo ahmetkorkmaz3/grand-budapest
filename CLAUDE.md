@@ -38,7 +38,7 @@ Yaylanan (bounce/elastic) veya eğri yollu animasyon kullanma. Hareketler düz v
 - Oran değişimi çerçevenin genişlik ve yüksekliğinin animasyonuyla yapılır. CSS `aspect-ratio` değerini doğrudan animasyonla değiştirme.
 - Her sahne dikey merkez eksene göre kurulur. Metin her zaman ortalıdır.
 - Köşede sabit etiket: `1932 · 1.37:1`. Geçiş sırasında canlı etiket: `1968 → 1932 · 1.88:1`.
-- `G` tuşu kadraj modunu açar ve kapatır: merkez eksen, üçte bir çizgileri, oran etiketi.
+- `G` tuşu veya sağ üst köşedeki "Guides" düğmesi kadraj modunu açar ve kapatır. Mod şunları gösterir: kadraj sınırı, kesikli merkez eksen, merkez halkası, üçte bir çizgileri, dönem ve oran etiketi. Çizgiler açık renkli ve koyu konturludur, böylece her dönemde ve fotoğrafın üstünde görünür.
 
 ## Paletler
 `present`, `faded`, `grand`. Her biri bir CSS değişkenleri setidir (`--bg`, `--ink`, `--accent-1`, `--accent-2`, `--accent-3`, `--band`). Değerler `src/palettes.ts` içinde durur ve `:root` üzerine yazılır. Dönem değişirken ara renk kaydırmayla birlikte hesaplanır.
@@ -60,6 +60,7 @@ Yaylanan (bounce/elastic) veya eğri yollu animasyon kullanma. Hareketler düz v
 - Son odada Replay başa döner.
 - Çerçevenin kendisine tıklama ilerletmez. Tıklama yalnızca düğmelerde çalışır.
 - İlk durakta "Scroll to ride the elevator" ipucu görünür.
+- İlk ziyarette "How to Ride" penceresi açılır (`src/intro.ts`, yerleşik `<dialog>`). Pencere kaydırmayı, tuşları ve düğmeleri anlatır. Pencere bir kez gösterilir (`localStorage`). Sağ üst köşedeki `?` düğmesi veya `?` tuşu pencereyi yeniden açar. Pencere açıkken tur tuşları ve sayfa kaydırması çalışmaz. Dokunmatik ekranda klavye satırları gizlenir.
 - `prefers-reduced-motion`: tüm geçişler ~200ms fade olur, blur yok.
 - Odak görünür olmalı. Tüm etkileşimli öğeler klavyeyle kullanılabilir. Görsellerin alt metni manifest'ten gelir.
 - Mobil dikey ekranda çerçeve tam genişliktedir. Oran farkı üst ve alt bantlarla görünür. Kat göstergesi çerçevenin üstündeki banda geçer. 1968 odalarında "yan çevir" ipucu görünür.

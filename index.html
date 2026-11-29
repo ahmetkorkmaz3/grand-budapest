@@ -17,7 +17,9 @@
           <span class="guides__line guides__line--v" style="left: 66.667%"></span>
           <span class="guides__line guides__line--h" style="top: 33.333%"></span>
           <span class="guides__line guides__line--h" style="top: 66.667%"></span>
+          <span class="guides__edge"></span>
           <span class="guides__axis"></span>
+          <span class="guides__cross"></span>
           <span class="guides__ratio" id="guides-ratio"></span>
         </div>
       </div>
@@ -27,6 +29,63 @@
       <p class="era-label" id="era-label" aria-hidden="true"></p>
       <p class="sr-only" id="announcer" aria-live="polite"></p>
     </main>
+    <!-- Sağ üst köşe: kullanım penceresi ve kadraj modu. -->
+    <div class="controls">
+      <button type="button" class="control" id="guides-toggle" aria-pressed="false" aria-keyshortcuts="G">
+        Guides <kbd>G</kbd>
+      </button>
+      <button type="button" class="control control--round" id="intro-open" aria-label="How to ride" aria-keyshortcuts="?">?</button>
+    </div>
+    <!-- İlk ziyarette açılan kullanım penceresi. -->
+    <dialog class="intro" id="intro" aria-labelledby="intro-title">
+      <div class="intro__body">
+        <p class="intro__eyebrow">The Grand Budapest Hotel</p>
+        <h2 class="intro__title" id="intro-title">How to Ride</h2>
+        <p class="intro__lead">The hotel is the film. Ride the elevator through its five parts.</p>
+        <dl class="intro__list">
+          <div class="intro__row intro__row--touch">
+            <dt>Swipe up</dt>
+            <dd>Next stop. Swipe down to go back.</dd>
+          </div>
+          <div class="intro__row intro__row--pointer">
+            <dt>Scroll</dt>
+            <dd>Next stop. Scroll up to go back.</dd>
+          </div>
+          <div class="intro__row intro__row--pointer">
+            <dt><kbd>↓</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>←</kbd></dt>
+            <dd>Next or previous stop</dd>
+          </div>
+          <div class="intro__row">
+            <dt>Room</dt>
+            <dd>Go straight into that room</dd>
+          </div>
+          <div class="intro__row">
+            <dt>Floor dial</dt>
+            <dd>Go straight to that floor</dd>
+          </div>
+          <div class="intro__row">
+            <dt>‹ ›</dt>
+            <dd>Next or previous room<span class="intro__touch-only"> (or swipe sideways)</span></dd>
+          </div>
+          <div class="intro__row intro__row--pointer">
+            <dt><kbd>Esc</kbd> · Back</dt>
+            <dd>Return to the floor</dd>
+          </div>
+          <div class="intro__row intro__row--touch">
+            <dt>Back</dt>
+            <dd>Return to the floor</dd>
+          </div>
+          <div class="intro__row intro__row--pointer">
+            <dt><kbd>G</kbd></dt>
+            <dd>Show the framing guides</dd>
+          </div>
+        </dl>
+        <form method="dialog" class="intro__actions">
+          <button type="submit" class="intro__begin" autofocus>Begin</button>
+        </form>
+        <p class="intro__note intro__row--pointer">Press <kbd>?</kbd> to see this again.</p>
+      </div>
+    </dialog>
     <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
       <filter id="whip-blur" x="-10%" y="0" width="120%" height="100%" color-interpolation-filters="sRGB">
         <feGaussianBlur id="whip-blur-std" stdDeviation="0 0" />

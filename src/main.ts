@@ -4,6 +4,7 @@ import { FrameController } from './frame';
 import { renderDial } from './dial';
 import { HotelTour, type RenderState } from './elevator';
 import { FLOORS, type Stop } from './hotel';
+import { setupIntro } from './intro';
 import { renderPartCard } from './partCard';
 
 const root = document.documentElement;
@@ -13,6 +14,7 @@ const announcer = document.getElementById('announcer')!;
 const track = document.getElementById('snap-track')!;
 const guides = document.getElementById('guides')!;
 const guidesRatio = document.getElementById('guides-ratio')!;
+const guidesToggle = document.getElementById('guides-toggle')!;
 
 const frame = new FrameController(frameEl, ERAS['1968'].ratio);
 
@@ -41,7 +43,7 @@ function onRender(s: RenderState): void {
   const b = ERAS[s.eraB];
   const r = `${s.ratio.toFixed(2)}:1`;
   labelEl.textContent = a !== b && s.t > 0 && s.t < 1 ? `${a.label} → ${b.label} · ${r}` : formatEraLabel(s.t < 0.5 ? a : b);
-  guidesRatio.textContent = r;
+  guidesRatio.textContent = labelEl.textContent;
   dial.set(s.level);
   if (s.card) partCard.update(s.card.from, s.card.to, s.card.p);
   else partCard.update(FLOORS[0], null, 0);
@@ -69,6 +71,18 @@ onLand(tour.current);
 if (import.meta.env.DEV) (window as unknown as { __tour: HotelTour }).__tour = tour;
 void preloadAssets();
 
+const intro = setupIntro(document.getElementById('intro') as HTMLDialogElement, document.getElementById('intro-open')!);
+
+/** Kadraj modu: G tuşu veya köşedeki Guides düğmesi. */
+let guidesOn = false;
+function setGuides(on: boolean): void {
+  guidesOn = on;
+  guides.hidden = !on;
+  guidesToggle.setAttribute('aria-pressed', String(on));
+  announcer.textContent = on ? 'Framing guides on' : 'Framing guides off';
+}
+guidesToggle.addEventListener('click', () => setGuides(!guidesOn));
+
 /** Odadan o katın kesitine dönüş. */
 function backToFloor(): void {
   const stop = tour.current;
@@ -77,6 +91,13 @@ function backToFloor(): void {
 
 window.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
+  // Kullanım penceresi açıkken tuşlar pencereye aittir (Esc pencereyi kapatır).
+  if (intro.isOpen) return;
+  if (e.key === '?') {
+    e.preventDefault();
+    intro.open();
+    return;
+  }
   if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
     e.preventDefault();
     void tour.step(1);
@@ -86,8 +107,7 @@ window.addEventListener('keydown', (e) => {
   } else if (e.key === 'Escape') {
     backToFloor();
   } else if (e.key === 'g' || e.key === 'G') {
-    guides.hidden = !guides.hidden;
-    announcer.textContent = guides.hidden ? 'Framing guides off' : 'Framing guides on';
+    setGuides(!guidesOn);
   }
 });
 
@@ -118,7 +138,7 @@ window.addEventListener(
   'touchend',
   (e) => {
     const t = e.changedTouches[0];
-    if (!touchStart || !t || tour.current.room === null) return;
+    if (!touchStart || !t || intro.isOpen || tour.current.room === null) return;
     const dx = t.clientX - touchStart.x;
     const dy = t.clientY - touchStart.y;
     touchStart = null;
